@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 4 — Cartes, virements, prélèvements et TIP</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16243B; --blue:#1F4E79; --blue-2:#2E75B6; --paper:#F5F2EB;
+    --card:#FFFFFF; --ink:#1d2733; --muted:#5d6b7a; --line:#e3ddd0; --gold:#B08D57;
+    --ok:#2F7A4F; --ok-bg:#EAF4ED; --ko:#B23B3B; --ko-bg:#FAEDED;
+    --amber:#B5852A; --amber-bg:#FBF1DC;
+    --shadow:0 1px 2px rgba(22,36,59,.05),0 8px 24px rgba(22,36,59,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Karla',-apple-system,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 64px}
+  .card-main{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .header{background:var(--navy);color:#fff;padding:30px 34px}
+  .chapter-tag{display:inline-block;background:rgba(255,255,255,.14);color:#e9eef6;padding:5px 13px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+  .chapter-tag span{color:var(--gold)}
+  .header h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(23px,4.2vw,33px);line-height:1.14;letter-spacing:-.01em;margin-bottom:8px}
+  .header p{font-size:14px;color:#b9c4d4}
+  .gold-rule{height:3px;width:60px;background:var(--gold);border:0;margin:16px 0 0}
+  .body{padding:30px 34px}
+  .identity{text-align:center;padding:14px 0}
+  .identity h2{font-family:'Fraunces',serif;font-weight:600;font-size:21px;color:var(--navy);margin-bottom:8px}
+  .identity p.sub{color:var(--muted);margin-bottom:26px;font-size:14.5px}
+  .form-group{margin-bottom:16px;text-align:left;max-width:420px;margin-left:auto;margin-right:auto}
+  .form-group label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;letter-spacing:.02em}
+  .form-group input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:9px;font-size:15px;font-family:'Karla',sans-serif;transition:border-color .2s;background:#fdfcf9}
+  .form-group input:focus{outline:none;border-color:var(--blue-2)}
+  .btn{cursor:pointer;font-family:'Karla',sans-serif;font-weight:700;font-size:15px;letter-spacing:.03em;border-radius:10px;transition:transform .12s,box-shadow .15s,filter .15s,background .15s}
+  .btn-primary{background:var(--blue);color:#fff;border:none;padding:13px 34px;margin:6px}
+  .btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(31,78,121,.28)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+  .btn-gold{background:var(--gold);color:var(--navy)}
+  .btn-gold:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-2px)}
+  .btn-secondary{background:#fff;color:var(--blue);border:1.5px solid var(--blue);padding:11px 28px;margin:6px}
+  .btn-secondary:hover:not(:disabled){background:#f0f4f9}
+  .btn-secondary:disabled{opacity:.4;cursor:not-allowed;border-color:#bbb;color:#bbb}
+  .stagiaire-bar{background:#efeadf;padding:11px 34px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .stagiaire-bar strong{color:var(--navy)}
+  .consigne{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:13.5px;line-height:1.5;color:#3a4654}
+  .consigne b{color:var(--navy)}
+  .meta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .progress{flex:1;min-width:180px}
+  .progress .track{height:8px;background:#e6e0d3;border-radius:99px;overflow:hidden}
+  .progress .fill{height:100%;width:0;background:var(--blue-2);border-radius:99px;transition:width .4s cubic-bezier(.2,.7,.2,1)}
+  .progress .plabel{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .scorepill{font-family:'Fraunces',serif;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-size:14.5px}
+  .scorepill b{color:var(--blue);font-size:17px}
+  .cq{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:13px;box-shadow:var(--shadow)}
+  .cq .ask{font-weight:600;font-size:15px;color:var(--ink);margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+  .cq .ask .qn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .theme-tag{display:inline-block;background:#eef3f9;color:var(--blue);font-size:11px;font-weight:700;border-radius:5px;padding:2px 8px;margin-left:8px;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+  .multi-tag{display:inline-block;background:#fbf1dc;color:var(--amber);font-size:11px;font-weight:700;border-radius:5px;padding:2px 8px;margin-left:6px;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+  select.cs{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font-size:14.5px;font-family:'Karla',sans-serif;background:#fdfcf9;color:var(--ink);cursor:pointer;transition:border-color .15s}
+  select.cs:focus{outline:none;border-color:var(--blue-2)}
+  select.cs:disabled{cursor:default;opacity:1}
+  select.cs.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  select.cs.ko{border-color:var(--ko);background:var(--ko-bg);color:var(--ko)}
+  .checks{display:flex;flex-direction:column;gap:8px}
+  .checks label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:9px;padding:10px 13px;background:#fdfcf9;cursor:pointer;font-size:14.5px;transition:.15s}
+  .checks label:hover{border-color:var(--blue-2)}
+  .checks label.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .checks label.ko{border-color:var(--ko);background:var(--ko-bg)}
+  .checks input{margin-top:3px}
+  .open-tag{display:inline-block;background:#eaf4ed;color:var(--ok);font-size:11px;font-weight:700;border-radius:5px;padding:2px 8px;margin-left:6px;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+  textarea.oa{width:100%;min-height:96px;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font-size:14.5px;font-family:'Karla',sans-serif;background:#fdfcf9;color:var(--ink);resize:vertical;line-height:1.5}
+  textarea.oa:focus{outline:none;border-color:var(--blue-2)}
+  textarea.oa:disabled{cursor:default;opacity:1;background:#f7f5ef;border-color:var(--gold)}
+  .oa-hint{font-size:11.5px;color:var(--muted);margin-top:5px;font-style:italic}
+  .model{background:#f7f5ef;border:1px solid var(--gold);border-radius:9px;padding:13px 15px;margin-top:11px}
+  .model h5{margin:0 0 7px;font-family:'Fraunces',Georgia,serif;font-size:14px;color:var(--navy)}
+  .model p{margin:0 0 7px;font-size:13.5px;line-height:1.55}
+  .model ul{margin:6px 0 0;padding-left:17px;font-size:13px}
+  .model li{margin-bottom:3px}
+  .model .ref{color:var(--gold);font-weight:700;font-size:11.5px}
+  .model .note{font-size:12px;color:var(--muted);font-style:italic;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+  .pass-banner{border-radius:10px;padding:15px 18px;margin:14px 0 4px;font-size:14.5px;line-height:1.55}
+  .pass-banner.ok{background:var(--ok-bg);border:1.5px solid var(--ok);color:#1f5c39}
+  .pass-banner.ko{background:var(--amber-bg);border:1.5px solid var(--amber);color:#8a6420}
+  .pass-banner b{display:block;font-family:'Fraunces',Georgia,serif;font-size:16px;margin-bottom:5px}
+  .cfb{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .35s;font-size:13px;border-left:3px solid var(--line);padding-left:14px}
+  .cfb.show{max-height:320px;opacity:1;margin-top:12px}
+  .cfb.good{border-color:var(--ok);color:#1c5234} .cfb.bad{border-color:var(--ko);color:#7a2222}
+  .cfb .vd{font-weight:700}
+  .cfb .ref{display:inline-block;margin-top:6px;font-size:12px;color:var(--blue);background:#eef3f9;border-radius:6px;padding:2px 8px;font-weight:600}
+  .actions{margin-top:24px;text-align:center}
+  .result-screen{text-align:center;padding:20px 0}
+  .score-circle{width:132px;height:132px;border-radius:50%;margin:0 auto 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 24px rgba(22,36,59,.18)}
+  .score-circle.excellent{background:var(--ok)} .score-circle.good{background:var(--blue)}
+  .score-circle.average{background:var(--amber)} .score-circle.poor{background:var(--ko)}
+  .score-circle .sv{font-family:'Fraunces',serif;font-size:30px;font-weight:600}
+  .score-circle .sl{font-size:12px;opacity:.95;margin-top:2px;letter-spacing:.05em}
+  .result-msg{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-bottom:8px;color:var(--navy)}
+  .result-detail{color:var(--muted);font-size:14px;margin-bottom:20px;max-width:56ch;margin-left:auto;margin-right:auto}
+  .recap{text-align:left;max-width:600px;margin:0 auto 8px}
+  .recap h4{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--navy);margin-bottom:6px}
+  .recap-row{display:flex;align-items:center;gap:11px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .recap-row .dot{flex:none;width:11px;height:11px;border-radius:50%}
+  .recap-row .lab{flex:1;color:var(--ink)}
+  .recap-row .sc{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+  .recap-row .hint{flex-basis:100%;font-size:12px;color:var(--blue);padding-left:22px}
+  .pdf-info{background:var(--amber-bg);border-left:4px solid var(--amber);padding:12px 16px;border-radius:8px;text-align:left;font-size:13px;color:#6d4c00;margin:18px 0}
+  .pdf-info strong{display:block;margin-bottom:4px}
+  .note{background:#eef3f9;border-left:4px solid var(--blue-2);padding:12px 16px;border-radius:8px;text-align:left;font-size:13px;color:var(--blue);margin:16px 0;line-height:1.5}
+  footer{margin-top:26px;text-align:center;font-size:12px;color:#9a9384;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card-main">
+    <div class="header">
+      <div class="chapter-tag">TMK Performances · IOBSP Niveau 2 — Bloc 2 <span>/</span> Journée 2 — Les services de paiement</div>
+      <h1>Module 4 — Cartes, virements, prélèvements et TIP</h1>
+      <p>13 questions à choix + 11 questions ouvertes · module d'une heure</p>
+      <hr class="gold-rule">
+    </div>
+
+    <div id="screen-identity" class="body">
+      <div class="identity">
+        <h2>Avant de commencer</h2>
+        <p class="sub">Renseignez vos informations pour personnaliser votre attestation de réussite.</p>
+        <div class="form-group"><label for="nom">Nom</label><input type="text" id="nom" placeholder="Votre nom de famille" autocomplete="family-name"></div>
+        <div class="form-group"><label for="prenom">Prénom</label><input type="text" id="prenom" placeholder="Votre prénom" autocomplete="given-name"></div>
+        <button class="btn btn-primary" id="btn-start" disabled onclick="startQuiz()">Commencer l'évaluation</button>
+      </div>
+    </div>
+
+    <div id="screen-quiz" style="display:none;">
+      <div class="stagiaire-bar"><span>Stagiaire&nbsp;: <strong id="stagiaire-name"></strong></span><span id="date-quiz"></span></div>
+      <div class="body">
+        <div class="consigne"><b>🎯 Exercice du module 4.</b> Les instruments, un par un. Ces questions portent sur l'irrévocabilité du paiement par carte, les délais d'exécution du virement, et le mandat de prélèvement avec ses deux délais de contestation. Ne confondez pas 8 semaines et 13 mois : c'est le piège le plus fréquent de la journée.<br><br><b>Deux parties, comme à l'examen.</b> D'abord les questions à choix, notées automatiquement. Puis les questions ouvertes : vous rédigez votre réponse, et la réponse attendue s'affiche après validation — à vous de confronter les deux. Elles ne sont pas notées : aucune correction automatique de texte libre ne serait fiable. Votre rédaction et la réponse attendue figurent l'une à côté de l'autre dans votre attestation PDF.<br><br><b>Une seule attestation par session</b> : elle est générée à la validation. Vous pouvez refaire l'exercice autant de fois que vous le souhaitez, mais aucun nouveau PDF ne sera produit.</div>
+        <div class="meta">
+          <div class="progress"><div class="track"><div class="fill" id="fill"></div></div><div class="plabel" id="plabel">0 / 24 répondu</div></div>
+          <div class="scorepill">Score&nbsp;: <b id="score">—</b> / 13</div>
+        </div>
+        <div id="qcm"></div>
+        <div class="actions"><button class="btn btn-primary" id="btn-validate" disabled onclick="validateQuiz()">Validation et génération du PDF</button></div>
+      </div>
+    </div>
+
+    <div id="screen-result" style="display:none;">
+      <div class="stagiaire-bar"><span>Stagiaire&nbsp;: <strong id="stagiaire-name-2"></strong></span><span id="date-quiz-2"></span></div>
+      <div class="body">
+        <div class="result-screen">
+          <div class="score-circle" id="score-circle"><div class="sv" id="score-value">0/13</div><div class="sl" id="score-label">questions</div></div>
+          <div class="result-msg" id="result-message"></div>
+          <div id="pass-banner" style="display:none;"></div>
+          <div class="result-detail" id="result-detail"></div>
+          <div class="recap" id="recap-block"><h4>Bilan par thème</h4><div id="recap-list"></div></div>
+          <div class="note" id="note-pdf" style="display:none;"></div>
+          <div class="actions">
+            <button class="btn btn-secondary" id="btn-restart" onclick="restartQuiz()">↻ Refaire l'évaluation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>TMK Performances · IOBSP Niveau 2 · Bloc 2 · J2 — Les services de paiement · Document pédagogique</footer>
+  </div>
+</div>
+
+<script>
+const CFG = {"THEME_INFO": {"A": {"label": "La carte"}, "B": {"label": "Le virement"}, "C": {"label": "Le prélèvement SEPA"}, "D": {"label": "TIP, sans contact et paiement mobile"}}, "THEME_ORDER": ["A", "B", "C", "D"], "QUESTIONS": [{"th": "A", "kind": "qcm", "ask": "Dans quels cas l'opposition sur une carte est-elle possible ? (plusieurs réponses)", "options": ["Perte ou vol de la carte", "Utilisation frauduleuse de la carte ou des données", "Ouverture d'une procédure collective du bénéficiaire", "Litige commercial avec le commerçant"], "correct": [0, 1, 2], "multi": true, "expl": "L'ordre de paiement donné par carte est irrévocable. L'opposition n'est possible que dans quatre cas limitativement énumérés : perte, vol, utilisation frauduleuse de la carte ou des données, et procédure de sauvegarde, redressement ou liquidation judiciaire du bénéficiaire. Le litige commercial se règle avec le commerçant, ou par la procédure de chargeback — qui est contractuelle, non légale.", "ref": "art. L. 133-8 CMF"}, {"th": "A", "kind": "qcm", "ask": "Une carte de débit différé constitue-t-elle un crédit à la consommation ?", "options": ["Oui : le débit est reporté, donc c'est un crédit", "Non : c'est une facilité de paiement, pas un crédit à la consommation", "Oui, si le report excède quinze jours", "Oui, dès lors que le montant dépasse 200 €"], "correct": [1], "multi": false, "expl": "La carte de débit différé cumule les opérations pour les débiter à date fixe : c'est une facilité de paiement, non un crédit à la consommation au sens du code de la consommation. La carte de crédit, elle, est adossée à un crédit renouvelable — et là, le régime protecteur du crédit s'applique pleinement. C'est une confusion très fréquente chez les clients.", "ref": "art. L. 312-1 c. consom."}, {"th": "A", "kind": "qcm", "ask": "Quelle est la caractéristique d'une carte à autorisation systématique ?", "options": ["Elle ne fonctionne qu'à l'étranger", "Chaque opération est soumise à l'interrogation du solde du compte", "Elle n'autorise que les retraits", "Elle est réservée aux professionnels"], "correct": [1], "multi": false, "expl": "Chaque opération donne lieu à une interrogation du solde : le paiement n'est accepté que si la provision existe. C'est la carte de l'offre spécifique clientèle fragile et des services bancaires de base fournis au titre du droit au compte.", "ref": "art. D. 312-5-1 CMF"}, {"th": "B", "kind": "qcm", "ask": "Quel est le délai maximal d'exécution d'un virement SEPA classique ?", "options": ["Immédiat", "Un jour ouvrable", "Deux jours ouvrables", "Trois jours ouvrés"], "correct": [1], "multi": false, "expl": "Un jour ouvrable au maximum à compter de la réception de l'ordre par la banque de l'émetteur. Ce délai passe à deux jours ouvrables si l'ordre est donné sur support papier. Ne confondez pas jour ouvrable et jour ouvré.", "ref": "art. L. 133-13 CMF"}, {"th": "B", "kind": "qcm", "ask": "Un virement instantané peut-il être annulé après que les fonds ont été crédités ?", "options": ["Oui, dans les vingt-quatre heures", "Oui, sur demande motivée à la banque", "Non : il est irrévocable", "Oui, dans les huit semaines"], "correct": [2], "multi": false, "expl": "Le virement instantané est irrévocable une fois les fonds crédités : il n'y a pas de retour en arrière. C'est ce qui en fait l'instrument privilégié de la fraude au faux conseiller bancaire. La seule protection est la mise en garde préalable — et sa trace.", "ref": "art. L. 133-8 CMF"}, {"th": "B", "kind": "qcm", "ask": "Un client saisit un IBAN erroné et le virement part sur le mauvais compte. Quelle est la responsabilité de sa banque ?", "options": ["Elle est responsable et doit rembourser immédiatement", "L'opération est réputée correctement exécutée ; la banque doit s'efforcer de récupérer les fonds", "Elle est responsable à hauteur de la moitié", "Elle doit rembourser sous treize mois"], "correct": [1], "multi": false, "expl": "Lorsque l'identifiant unique — l'IBAN — fourni par le client est inexact, l'opération est réputée correctement exécutée : le prestataire n'est pas responsable. Il doit seulement s'efforcer, sur demande et éventuellement contre frais, de récupérer les fonds. C'est tout l'intérêt de la vérification du bénéficiaire introduite le 9 octobre 2025.", "ref": "art. L. 133-21 CMF"}, {"th": "C", "kind": "qcm", "ask": "À qui le mandat de prélèvement SEPA est-il remis ?", "options": ["À la banque du débiteur", "Au créancier", "À la Banque de France", "Au greffe du tribunal de commerce"], "correct": [1], "multi": false, "expl": "Le mandat est signé par le débiteur et remis au créancier — et non à la banque, contrairement à ce que croient la plupart des clients. Il porte une double autorisation : au créancier d'émettre des ordres de prélèvement, à la banque de débiter le compte. Il comporte une référence unique de mandat (RUM) et l'identifiant créancier SEPA (ICS).", "ref": "règlement (UE) 260/2012"}, {"th": "C", "kind": "qcm", "ask": "Un prélèvement autorisé par mandat a été débité il y a trois semaines. Le client veut être remboursé. Quels sont ses droits ?", "options": ["Aucun : le mandat vaut acceptation définitive", "Remboursement inconditionnel, sans justification, sous dix jours ouvrables", "Remboursement s'il prouve une erreur du créancier", "Remboursement dans les treize mois, sur justificatif"], "correct": [1], "multi": false, "expl": "Le prélèvement autorisé — c'est-à-dire couvert par un mandat — ouvre un droit au remboursement inconditionnel pendant huit semaines à compter du débit, sans avoir à se justifier. La banque rembourse dans un délai de dix jours ouvrables. Trois semaines étant inférieures à huit semaines, le droit est ouvert.", "ref": "art. L. 133-25 et L. 133-25-1 CMF"}, {"th": "C", "kind": "qcm", "ask": "Un client découvre un prélèvement d'un créancier qu'il ne connaît pas, sans avoir jamais signé de mandat. Quel délai s'applique ?", "options": ["Huit semaines", "Treize mois", "Cinq ans", "Trente jours"], "correct": [1], "multi": false, "expl": "Sans mandat, le prélèvement est une opération NON AUTORISÉE : on bascule dans le régime général des articles L. 133-18 et suivants, avec un délai de signalement de treize mois et un remboursement immédiat. Les huit semaines ne concernent que le prélèvement autorisé. La question à poser au client est donc toujours : « avez-vous signé un mandat ? »", "ref": "art. L. 133-24 CMF"}, {"th": "C", "kind": "qcm", "ask": "Qu'est-ce qui distingue le SDD B2B du SDD Core ? (plusieurs réponses)", "options": ["Le débiteur ne peut pas être un consommateur", "Il n'y a pas de remboursement après débit", "La banque du débiteur vérifie le mandat avant tout débit", "Le délai d'exécution est plus long"], "correct": [0, 1, 2], "multi": true, "expl": "Le SDD B2B est réservé aux relations entre professionnels : le débiteur professionnel renonce au droit au remboursement, et sa banque vérifie le mandat avant tout débit — ce qui est la contrepartie de cette renonciation. Un consommateur ne peut pas être débiteur dans un schéma B2B. Le délai d'exécution n'est pas le critère distinctif.", "ref": "règlement (UE) 260/2012"}, {"th": "C", "kind": "qcm", "ask": "Au bout de combien de temps sans utilisation un mandat de prélèvement SEPA devient-il caduc ?", "options": ["12 mois", "24 mois", "36 mois", "Il ne devient jamais caduc"], "correct": [2], "multi": false, "expl": "Un mandat non utilisé pendant 36 mois devient caduc : le créancier ne peut plus s'en prévaloir et doit faire signer un nouveau mandat. C'est une protection contre les prélèvements ressurgissant longtemps après la fin d'une relation commerciale.", "ref": "règlement (UE) 260/2012"}, {"th": "D", "kind": "qcm", "ask": "Qu'est-ce qui distingue le TIP SEPA du prélèvement ?", "options": ["Le TIP est réservé aux administrations", "Le mandat de prélèvement est permanent, le TIP vaut autorisation pour une échéance déterminée", "Le TIP ne peut pas être contesté", "Le TIP est un instrument de crédit"], "correct": [1], "multi": false, "expl": "La différence tient à la portée du consentement : le mandat de prélèvement est permanent, tandis que le TIP vaut autorisation pour une seule échéance. Le débiteur garde donc la main opération par opération — ce qui explique la persistance de cet instrument auprès d'une clientèle qui refuse le prélèvement automatique.", "ref": "règlement (UE) 260/2012"}, {"th": "D", "kind": "qcm", "ask": "Sur quoi repose le paiement sans contact au regard de l'authentification forte ?", "options": ["Sur une dispense totale et permanente", "Sur une exemption pour les paiements de faible montant, avec un plafond par opération et un plafond cumulé", "Sur une authentification forte systématique", "Sur l'accord préalable du commerçant"], "correct": [1], "multi": false, "expl": "Le sans contact repose sur une exemption d'authentification forte admise pour les paiements de faible montant. Deux limites l'encadrent : un plafond par opération et un plafond cumulé au-delà duquel l'authentification forte redevient obligatoire — la carte demande alors le code. Ces montants sont fixés par la réglementation européenne et peuvent évoluer : vérifiez-les avant de les citer à un client.", "ref": "règlement délégué (UE) 2018/389"}, {"th": "A", "kind": "open", "ask": "Expliquez l'irrévocabilité du paiement par carte et énumérez les cas d'opposition. Que répondre à un client mécontent d'un achat ?", "model": "L'ordre de paiement donné par carte est irrévocable : le payeur ne peut pas le révoquer une fois qu'il l'a donné au bénéficiaire ou transmis par lui. L'opposition n'est possible que dans quatre cas limitativement énumérés par l'article L. 133-8 : la perte de la carte, son vol, l'utilisation frauduleuse de la carte ou des données qui lui sont liées, et l'ouverture d'une procédure de sauvegarde, de redressement ou de liquidation judiciaire du bénéficiaire. Le litige commercial n'en fait pas partie. À un client mécontent d'un achat, il faut donc dire clairement qu'il ne peut pas faire opposition : ce serait une opposition irrégulière, que la banque doit refuser. Son recours est ailleurs — auprès du commerçant d'abord, au titre de la garantie légale ou du droit de rétractation ; par la procédure de chargeback ensuite, qui existe mais est contractuelle et relève des règles des réseaux de cartes, non de la loi ; devant le juge enfin. Lui dire non clairement, et lui indiquer la bonne voie, est un service qu'on lui rend.", "points": ["L'ordre par carte est irrévocable", "Quatre cas : perte, vol, utilisation frauduleuse, procédure collective du bénéficiaire", "Le litige commercial n'est pas un motif d'opposition", "La banque doit refuser une opposition irrégulière", "Recours : le commerçant, le chargeback (contractuel, non légal), le juge"], "expl": "", "ref": "art. L. 133-8 CMF", "minlen": 40}, {"th": "A", "kind": "open", "ask": "Présentez les grands types de cartes et l'enjeu de leur distinction pour le client.", "model": "La carte de débit immédiat débite le compte au fil de l'eau, sans aucun crédit. La carte de débit différé cumule les opérations et les débite à date fixe : c'est une facilité de paiement, non un crédit à la consommation. La carte de crédit est adossée à un crédit renouvelable : là, c'est un véritable crédit, avec le régime protecteur du code de la consommation. La carte à autorisation systématique soumet chaque opération à l'interrogation du solde ; c'est la carte de l'offre spécifique clientèle fragile et des services bancaires de base. La carte prépayée, enfin, est chargée à l'avance et repose le plus souvent sur de la monnaie électronique. L'enjeu de la distinction est double. D'abord juridique : selon le cas, le client est ou n'est pas emprunteur, avec des obligations d'information et un droit de rétractation qui diffèrent. Ensuite pratique : beaucoup de clients ignorent que leur carte est adossée à un crédit renouvelable, et découvrent des intérêts qu'ils n'attendaient pas. Poser la question du type de carte fait partie du recueil.", "points": ["Débit immédiat : débit au fil de l'eau, aucun crédit", "Débit différé : facilité de paiement, pas un crédit à la consommation", "Carte de crédit : adossée à un crédit renouvelable, régime protecteur applicable", "Autorisation systématique : interrogation du solde, offre clientèle fragile et droit au compte", "Carte prépayée : monnaie électronique le plus souvent", "Enjeu : le client est ou non emprunteur ; beaucoup l'ignorent"], "expl": "", "ref": "art. L. 312-1 c. consom.", "minlen": 40}, {"th": "B", "kind": "open", "ask": "Comparez le virement SEPA classique et le virement instantané : délais, coût, révocabilité, risques.", "model": "Le virement SEPA classique s'exécute en un jour ouvrable au maximum à compter de la réception de l'ordre, porté à deux jours ouvrables si l'ordre est donné sur support papier. Il est révocable tant qu'il n'a pas été reçu par le prestataire du bénéficiaire, dans les conditions prévues par la convention de compte. Le virement instantané, lui, s'exécute en dix secondes au maximum, vingt-quatre heures sur vingt-quatre et tous les jours de l'année. Depuis le 9 janvier 2025, ses frais ne peuvent pas excéder ceux d'un virement classique, et toute banque proposant le classique doit proposer l'instantané. Il est en revanche irrévocable une fois les fonds crédités. C'est là que se situe le risque : la rapidité qui séduit le client est aussi ce qui rend la fraude au faux conseiller bancaire si dévastatrice, puisqu'aucun retour en arrière n'est possible. Dans les deux cas, la vérification du bénéficiaire s'applique depuis le 9 octobre 2025 en zone euro. Le devoir de mise en garde s'exerce pleinement : un virement instantané important vers un bénéficiaire nouveau doit déclencher une alerte, et cette alerte doit être tracée.", "points": ["Classique : un jour ouvrable, deux sur support papier ; révocable avant réception", "Instantané : dix secondes, 24h/24, toute l'année", "Frais de l'instantané plafonnés à ceux du classique depuis le 9 janvier 2025", "Obligation de proposer l'instantané si l'on propose le classique", "L'instantané est irrévocable une fois les fonds crédités", "Risque : fraude au faux conseiller ; VoP applicable aux deux depuis le 9 octobre 2025", "Mise en garde tracée pour un virement important vers un bénéficiaire nouveau"], "expl": "", "ref": "art. L. 133-13 CMF · règlement (UE) 2024/886", "minlen": 40}, {"th": "C", "kind": "open", "ask": "Décrivez le mandat de prélèvement SEPA : qui le signe, à qui il est remis, ce qu'il contient, sa durée de validité.", "model": "Le mandat est signé par le débiteur et remis au créancier — et non à la banque, contrairement à ce que croient la plupart des clients. C'est un point de conseil constant : le client qui veut arrêter un prélèvement doit s'adresser au créancier pour révoquer le mandat, et non à sa seule banque. Le mandat porte une double autorisation : celle donnée au créancier d'émettre des ordres de prélèvement, et celle donnée à la banque du débiteur de débiter le compte. Il comporte une référence unique de mandat, le RUM, et l'identifiant créancier SEPA, l'ICS, qui permettent d'identifier sans ambiguïté la relation et le créancier — ce sont ces références que l'on retrouve sur le relevé de compte, et qui permettent de retrouver l'origine d'un prélèvement contesté. Un mandat non utilisé pendant trente-six mois devient caduc : le créancier doit alors en faire signer un nouveau. Le débiteur dispose par ailleurs de moyens préventifs : révocation du mandat auprès du créancier, opposition à un prélèvement déterminé auprès de sa banque avant exécution, liste blanche ou noire de créanciers, plafonnement.", "points": ["Signé par le débiteur, remis au créancier — pas à la banque", "Double autorisation : au créancier d'émettre, à la banque de débiter", "RUM (référence unique de mandat) et ICS (identifiant créancier SEPA)", "Caduc après 36 mois sans utilisation", "Moyens préventifs : révocation, opposition avant exécution, listes, plafonnement"], "expl": "", "ref": "règlement (UE) 260/2012", "minlen": 40}, {"th": "C", "kind": "open", "ask": "Un client conteste un prélèvement. Quelle question posez-vous en premier, et quels sont les deux régimes possibles ?", "model": "La première question est toujours : « avez-vous signé un mandat à ce créancier ? » C'est elle qui détermine le régime applicable, et rien d'autre. Si le prélèvement est autorisé — le mandat existe —, le client dispose d'un droit au remboursement inconditionnel pendant huit semaines à compter du débit, sans avoir à se justifier d'aucune façon ; la banque rembourse dans un délai de dix jours ouvrables. Passé les huit semaines, ce droit s'éteint : le client devra se retourner contre le créancier sur le terrain contractuel. Si le prélèvement n'est pas autorisé — il n'y a pas de mandat, ou le mandat est faux —, on bascule dans le régime général de l'opération non autorisée des articles L. 133-18 et suivants : le signalement doit intervenir sans tarder et au plus tard dans les treize mois suivant le débit, et la banque rembourse immédiatement, au plus tard à la fin du premier jour ouvrable suivant. Confondre ces deux délais est l'erreur la plus fréquente de la matière, et elle coûte cher au client comme au professionnel.", "points": ["Première question : « avez-vous signé un mandat ? »", "Prélèvement autorisé : 8 semaines, remboursement inconditionnel sans justification", "Remboursement sous 10 jours ouvrables", "Au-delà de 8 semaines : recours contractuel contre le créancier", "Prélèvement non autorisé : régime L. 133-18 et s., signalement sous 13 mois", "Remboursement immédiat, au plus tard fin du premier jour ouvrable suivant"], "expl": "", "ref": "art. L. 133-25, L. 133-25-1 et L. 133-24 CMF", "minlen": 40}, {"th": "D", "kind": "open", "ask": "Un client de retour de vacances découvre plusieurs opérations sans contact qu'il ne reconnaît pas. Quelle analyse et quels conseils lui donnez-vous ?", "model": "L'analyse d'abord. Le sans contact repose sur une exemption d'authentification forte pour les paiements de faible montant : une carte perdue ou volée peut donc être utilisée sans code, jusqu'aux plafonds réglementaires par opération et en cumul. Ce sont des opérations non autorisées au sens des articles L. 133-18 et suivants. Il faut d'abord établir si le client était encore en possession de sa carte : si oui, l'opération a été réalisée sans le dispositif de sécurité personnalisé et aucune franchise n'est due ; s'il s'agit d'une perte ou d'un vol, la franchise de 50 € s'applique aux opérations antérieures à la notification, mais aucune conséquence financière ne peut lui être imputée après. Les conseils : faire opposition sans tarder, ce qui arrête le compteur ; signaler par écrit en conservant la preuve de la date ; demander le remboursement en visant l'article L. 133-18, qui impose un remboursement immédiat et au plus tard à la fin du premier jour ouvrable suivant ; rappeler que la charge de la preuve d'une négligence grave pèse sur la banque. Enfin, le client peut demander la désactivation du sans contact pour l'avenir.", "points": ["Le sans contact repose sur une exemption d'authentification forte pour faible montant", "Opérations non autorisées : régime L. 133-18 et suivants", "Carte toujours en possession : pas de dispositif personnalisé, aucune franchise", "Perte ou vol : franchise de 50 € avant notification, rien après", "Faire opposition sans tarder et signaler par écrit avec preuve de la date", "Remboursement immédiat, au plus tard fin du premier jour ouvrable suivant", "La charge de la preuve de la négligence grave pèse sur la banque", "Possibilité de désactiver le sans contact"], "expl": "", "ref": "art. L. 133-17, L. 133-18 et L. 133-19 CMF", "minlen": 40}, {"th": "B", "kind": "open", "ask": "Une cliente veut virer 40 000 € pour l'achat d'un véhicule à un vendeur particulier rencontré en ligne. Quelles alertes lui donnez-vous ?", "model": "Plusieurs alertes s'imposent, et il faut les tracer. D'abord sur l'irrévocabilité : si elle choisit le virement instantané, l'opération sera définitive dès que les fonds seront crédités, sans aucune possibilité de retour en arrière. Un virement classique, exécuté en un jour ouvrable, laisse une marge — il reste révocable tant qu'il n'a pas été reçu par le prestataire du bénéficiaire. Ensuite sur la vérification du bénéficiaire : depuis le 9 octobre 2025, sa banque vérifiera automatiquement la concordance entre le nom saisi et l'IBAN, et l'alertera en cas de discordance ; il faut lui dire de ne jamais passer outre une alerte, car c'est exactement le signal d'une fraude au faux RIB. Ensuite sur la chronologie : ne jamais virer avant d'avoir vu le véhicule et le certificat d'immatriculation, et vérifier l'identité du vendeur. Enfin sur la nature du recours : un virement autorisé, même obtenu par tromperie, n'ouvre pas aujourd'hui de droit au remboursement de plein droit, puisque l'opération a bien été autorisée par elle — c'est précisément ce que le futur règlement PSR entend changer, mais il n'est pas applicable. La seule protection réelle est donc la prudence en amont.", "points": ["Irrévocabilité de l'instantané ; le virement classique laisse une marge", "VoP depuis le 9 octobre 2025 : ne jamais passer outre une alerte de discordance", "Signal typique de la fraude au faux RIB", "Ne pas virer avant d'avoir vu le bien et vérifié l'identité du vendeur", "Un virement autorisé obtenu par tromperie n'ouvre pas droit au remboursement de plein droit", "Le futur règlement PSR le changerait — non applicable à ce jour", "Tracer la mise en garde"], "expl": "", "ref": "art. L. 133-8 CMF · règlement (UE) 2024/886", "minlen": 40}, {"th": "D", "kind": "open", "ask": "Expliquez le fonctionnement du TIP SEPA et dites pourquoi cet instrument subsiste.", "model": "Le créancier adresse au débiteur un titre pré-rempli, qui mentionne le montant et la référence. Le débiteur le date, le signe et le renvoie, en y joignant un relevé d'identité bancaire lors du premier usage. Le paiement est ensuite exécuté comme un prélèvement, dans les circuits interbancaires. La différence essentielle avec le prélèvement tient à la portée du consentement : le mandat de prélèvement est permanent, tandis que le TIP vaut autorisation pour une échéance déterminée. Le débiteur garde donc la main opération par opération — il peut décider, chaque fois, de renvoyer ou non le titre. C'est précisément ce qui explique la persistance de cet instrument, malgré son coût de traitement et son caractère papier : il s'adresse à une clientèle qui refuse le prélèvement automatique, par crainte de perdre le contrôle de son compte. On le rencontre pour les avis d'imposition, les factures d'énergie ou les cotisations. Le conseil à donner est nuancé : le TIP rassure, mais il expose à l'oubli et donc au retard de paiement, là où le prélèvement, assorti du droit au remboursement de huit semaines, offre en réalité une protection très forte.", "points": ["Titre pré-rempli adressé par le créancier, daté et signé par le débiteur", "RIB joint lors du premier usage", "Exécution ensuite comme un prélèvement", "Le mandat de prélèvement est permanent, le TIP vaut pour une échéance", "Le débiteur garde la main opération par opération", "Subsiste auprès d'une clientèle refusant le prélèvement automatique", "Nuance : le TIP expose à l'oubli ; le prélèvement offre le droit au remboursement de 8 semaines"], "expl": "", "ref": "règlement (UE) 260/2012", "minlen": 40}, {"th": "D", "kind": "open", "ask": "Comment fonctionne le paiement mobile, et quel régime juridique lui est applicable ?", "model": "Le paiement mobile repose le plus souvent sur la tokenisation : le numéro de la carte n'est pas transmis au commerçant, il est remplacé par un jeton propre à l'appareil et sans valeur en dehors de lui. C'est un gain de sécurité réel, puisque l'interception du jeton ne permet pas de reconstituer la carte. L'authentification est assurée par le téléphone lui-même — empreinte digitale, reconnaissance faciale ou code de déverrouillage —, ce qui satisfait l'exigence de deux facteurs indépendants : la possession de l'appareil et l'inhérence ou la connaissance. Le régime juridique, en revanche, ne change pas : c'est celui de la carte. Il s'agit du même instrument de paiement, sous une autre forme d'accès. Les règles d'irrévocabilité, les cas d'opposition, la franchise de 50 € en cas de perte ou de vol, le délai de contestation de treize mois et le remboursement immédiat s'appliquent à l'identique. Un client qui perd son téléphone doit donc faire opposition dans les mêmes conditions que s'il avait perdu sa carte.", "points": ["Tokenisation : le numéro de carte est remplacé par un jeton propre à l'appareil", "Le jeton est sans valeur hors de l'appareil", "Authentification par le téléphone : possession + inhérence ou connaissance", "Deux facteurs indépendants : exigence satisfaite", "Le régime juridique reste celui de la carte", "Irrévocabilité, cas d'opposition, franchise de 50 €, 13 mois, remboursement immédiat"], "expl": "", "ref": "art. L. 133-4 et L. 133-44 CMF", "minlen": 40}, {"th": "C", "kind": "open", "ask": "Un professionnel vous demande pourquoi son fournisseur exige un mandat SDD B2B plutôt qu'un mandat classique. Expliquez.", "model": "Le schéma B2B est réservé aux relations entre professionnels : le débiteur ne peut pas être un consommateur. Sa caractéristique est que le débiteur renonce au droit au remboursement après débit — là où le SDD Core ouvre un droit inconditionnel de huit semaines. Pour le créancier, l'intérêt est évident : il sécurise sa trésorerie, puisqu'un prélèvement encaissé ne peut plus lui être repris sur simple demande. C'est précisément ce que recherche ce fournisseur. La contrepartie protège le débiteur autrement : la banque du débiteur vérifie le mandat avant tout débit, ce qu'elle ne fait pas en SDD Core. Autrement dit, le contrôle est déplacé en amont plutôt qu'en aval. Le conseil à donner au professionnel est double : il doit être conscient qu'il perd le droit au remboursement de huit semaines, ce qui n'est pas neutre en cas de litige ; et il doit vérifier avec attention le montant et la périodicité avant de signer, puisqu'il ne pourra pas revenir en arrière après débit. En cas de prélèvement sans mandat valable, il conserve en revanche le régime de l'opération non autorisée et son délai de treize mois.", "points": ["SDD B2B réservé aux professionnels : le débiteur ne peut être un consommateur", "Le débiteur renonce au droit au remboursement après débit", "Le créancier sécurise sa trésorerie", "Contrepartie : la banque du débiteur vérifie le mandat avant tout débit", "Le contrôle est déplacé en amont plutôt qu'en aval", "Conseil : vérifier montant et périodicité avant signature", "Le régime de l'opération non autorisée (13 mois) subsiste sans mandat valable"], "expl": "", "ref": "règlement (UE) 260/2012", "minlen": 40}, {"th": "A", "kind": "open", "ask": "Distinguez l'opposition et le blocage d'une carte. Quel est l'effet de la notification prévue à l'article L. 133-17 ?", "model": "L'opposition est la démarche par laquelle le titulaire demande à son émetteur de rendre sa carte inutilisable, dans les cas prévus par la loi ; le blocage en est la traduction technique, et il peut aussi être décidé par l'émetteur lui-même pour des raisons de sécurité ou de risque. L'article L. 133-17 impose à l'utilisateur d'informer sans tarder son prestataire, ou l'entité désignée par celui-ci, dès qu'il a connaissance de la perte, du vol, du détournement ou de toute utilisation non autorisée de son instrument ou des données qui lui sont liées. L'effet de cette notification est décisif et se mesure dans le temps : avant la notification, le payeur supporte, en cas de perte ou de vol, les pertes liées à l'utilisation de l'instrument dans la limite de 50 € — sauf si l'opération a été effectuée sans le dispositif de sécurité personnalisé, auquel cas aucune franchise n'est due. Après la notification, il ne supporte plus aucune conséquence financière, sauf agissement frauduleux de sa part. La notification arrête donc le compteur : c'est pourquoi le conseil constant est d'y procéder immédiatement, et de conserver la preuve de sa date.", "points": ["L'opposition est la demande du titulaire ; le blocage en est la mise en œuvre technique", "L. 133-17 : informer sans tarder dès la connaissance des faits", "Avant notification : franchise de 50 € en cas de perte ou de vol", "Aucune franchise si l'opération a eu lieu sans dispositif de sécurité personnalisé", "Après notification : aucune conséquence financière, sauf fraude du payeur", "La notification arrête le compteur : agir immédiatement et conserver la preuve de la date"], "expl": "", "ref": "art. L. 133-17, L. 133-19 et L. 133-20 CMF", "minlen": 40}], "HAS_THEMES": true, "PASS": null, "PASS_OK": "", "PASS_KO": "", "PDF": {"header": "TMK PERFORMANCES · IOBSP NIVEAU 2 — BLOC 2 · J2 — LES SERVICES DE PAIEMENT", "att_title": "Attestation — Module 4", "att_sub": "Cartes, virements, prélèvements et TIP", "footer": "TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A", "fname": "Attestation_J2_M4"}};
+const THEME_INFO = CFG.THEME_INFO, THEME_ORDER = CFG.THEME_ORDER;
+const QUESTIONS = CFG.QUESTIONS, TOTAL = QUESTIONS.length, HAS_THEMES = CFG.HAS_THEMES;
+const IS_OPEN = (c)=>c.kind==="open";
+const QCM_N = QUESTIONS.filter(c=>!IS_OPEN(c)).length;
+const OPEN_N = TOTAL - QCM_N;
+const PASS = CFG.PASS, PASS_OK = CFG.PASS_OK, PASS_KO = CFG.PASS_KO;
+const PDF = CFG.PDF;
+
+const state = { nom:"", prenom:"", answers:{}, validated:false, score:0, pdfGenerated:false, dateQuiz:null };
+
+document.getElementById("nom").addEventListener("input", checkIdentity);
+document.getElementById("prenom").addEventListener("input", checkIdentity);
+function checkIdentity(){const n=document.getElementById("nom").value.trim(),p=document.getElementById("prenom").value.trim();document.getElementById("btn-start").disabled=!(n&&p);}
+
+function startQuiz(){
+  state.nom=document.getElementById("nom").value.trim().toUpperCase();
+  let p=document.getElementById("prenom").value.trim();
+  state.prenom=p.charAt(0).toUpperCase()+p.slice(1).toLowerCase();
+  state.dateQuiz=new Date();
+  const full=state.prenom+" "+state.nom;
+  document.getElementById("stagiaire-name").textContent=full;
+  document.getElementById("stagiaire-name-2").textContent=full;
+  const d=state.dateQuiz.toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"});
+  document.getElementById("date-quiz").textContent=d; document.getElementById("date-quiz-2").textContent=d;
+  document.getElementById("screen-identity").style.display="none";
+  document.getElementById("screen-quiz").style.display="block";
+  if(!HAS_THEMES) document.getElementById("recap-block").style.display="none";
+  render();
+}
+
+function themeTag(c){
+  if(!c.th || !THEME_INFO[c.th]) return "";
+  return `<span class="theme-tag">${c.th} · ${THEME_INFO[c.th].label}</span>`;
+}
+
+function render(){
+  const qcm=document.getElementById("qcm"); qcm.innerHTML="";
+  QUESTIONS.forEach((c,i)=>{
+    const tag=themeTag(c);
+    let control;
+    if(IS_OPEN(c)){
+      const prev=state.answers[i]||"";
+      control=`<div class="open-tag">Question ouverte</div><textarea class="oa" data-q="${i}" rows="4" placeholder="Rédigez votre réponse, comme à l'examen — en phrases complètes.">${prev}</textarea><div class="oa-hint">Réponse attendue : ${c.minlen} caractères minimum. La réponse attendue s'affichera après validation : c'est à vous de confronter la vôtre.</div>`;
+    } else if(c.multi){
+      let boxes="";
+      c.options.forEach((o,oi)=>{boxes+=`<label data-opt="${oi}"><input type="checkbox" data-q="${i}" value="${oi}"><span>${o}</span></label>`;});
+      control=`<div class="multi-tag">Plusieurs réponses</div><div class="checks" data-q="${i}">${boxes}</div>`;
+    } else {
+      let opts='<option value="">— choisir une réponse —</option>';
+      c.options.forEach((o,oi)=>opts+=`<option value="${oi}">${o}</option>`);
+      control=`<select class="cs" data-q="${i}">${opts}</select>`;
+    }
+    qcm.innerHTML+=`<div class="cq"><div class="ask"><span class="qn">${i+1}</span><span>${c.ask}${tag}</span></div>${control}<div class="cfb" id="cfb-${i}"></div></div>`;
+  });
+  document.querySelectorAll("select.cs").forEach(s=>s.addEventListener("change",onSelect));
+  document.querySelectorAll(".checks input").forEach(s=>s.addEventListener("change",onCheck));
+  document.querySelectorAll("textarea.oa").forEach(s=>s.addEventListener("input",onOpen));
+  update();
+}
+
+function onSelect(e){ if(state.validated)return; const i=+e.currentTarget.dataset.q,v=e.currentTarget.value; if(v==="") delete state.answers[i]; else state.answers[i]=+v; update(); }
+function onCheck(e){
+  if(state.validated)return; const i=+e.currentTarget.dataset.q;
+  const checked=[...document.querySelectorAll(`.checks input[data-q="${i}"]:checked`)].map(x=>+x.value);
+  if(checked.length===0) delete state.answers[i]; else state.answers[i]=checked.sort((a,b)=>a-b);
+  update();
+}
+
+function onOpen(e){
+  if(state.validated)return; const i=+e.currentTarget.dataset.q, v=e.currentTarget.value.trim();
+  if(v.length < QUESTIONS[i].minlen) delete state.answers[i]; else state.answers[i]=e.currentTarget.value.trim();
+  update();
+}
+
+function update(){
+  const n=Object.keys(state.answers).length;
+  document.getElementById("fill").style.width=(n/TOTAL*100)+"%";
+  document.getElementById("plabel").textContent=n+" / "+TOTAL+" répondu"+(n>1?"es":"");
+  document.getElementById("btn-validate").disabled=(n!==TOTAL);
+}
+
+function isCorrect(c, ans){
+  if(IS_OPEN(c)) return null;          // non notée automatiquement
+  if(ans==null) return false;
+  if(c.multi){
+    const a=[...ans].sort((x,y)=>x-y).join(","), g=[...c.correct].sort((x,y)=>x-y).join(",");
+    return a===g;
+  }
+  return ans===c.correct[0];
+}
+function answerLabel(c, ans){
+  if(ans==null) return "—";
+  if(c.multi) return ans.map(i=>c.options[i]).join(" ; ");
+  return c.options[ans];
+}
+function correctLabel(c){
+  return c.correct.map(i=>c.options[i]).join(" ; ");
+}
+
+function themeStats(){
+  const st={}; THEME_ORDER.forEach(t=>st[t]={ok:0,total:0});
+  QUESTIONS.forEach((c,i)=>{ if(IS_OPEN(c)||!st[c.th])return; st[c.th].total++; if(isCorrect(c,state.answers[i])) st[c.th].ok++; });
+  return st;
+}
+
+function validateQuiz(){
+  if(state.validated)return; state.validated=true;
+  let score=0;
+  QUESTIONS.forEach((c,i)=>{
+    const ans=state.answers[i], ok=isCorrect(c,ans); if(ok)score++;
+    if(IS_OPEN(c)){
+      const ta=document.querySelector(`textarea.oa[data-q="${i}"]`); ta.disabled=true;
+      const pts=(c.points&&c.points.length)?`<ul>${c.points.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
+      const rf=c.ref?`<p class="ref">${c.ref}</p>`:"";
+      const f0=document.getElementById("cfb-"+i);
+      f0.className="cfb good";
+      f0.innerHTML=`<div class="model"><h5>La réponse attendue</h5><p>${c.model}</p>${pts}${rf}<p class="note">Cette question n'est pas notée automatiquement : confrontez votre rédaction à la réponse attendue. Votre texte et la réponse attendue figurent tous deux dans votre attestation PDF.</p></div>`;
+      requestAnimationFrame(()=>f0.classList.add("show"));
+      return;
+    }
+    if(c.multi){
+      const cont=document.querySelector(`.checks[data-q="${i}"]`);
+      cont.querySelectorAll("input").forEach(x=>x.disabled=true);
+      c.correct.forEach(g=>cont.querySelector(`label[data-opt="${g}"]`).classList.add("ok"));
+      (ans||[]).forEach(a=>{ if(!c.correct.includes(a)) cont.querySelector(`label[data-opt="${a}"]`).classList.add("ko"); });
+    } else {
+      const sel=document.querySelector(`select.cs[data-q="${i}"]`); sel.disabled=true;
+      sel.classList.add(ok?"ok":"ko");
+    }
+    const f=document.getElementById("cfb-"+i);
+    f.className="cfb "+(ok?"good":"bad");
+    const vd=ok?"Exact.":((c.multi?"Bonnes réponses : ":"Bonne réponse : ")+correctLabel(c)+".");
+    const refLine=c.ref?`<br><span class="ref">${c.ref}</span>`:"";
+    f.innerHTML=`<span class="vd">${vd}</span> ${c.expl}${refLine}`;
+    requestAnimationFrame(()=>f.classList.add("show"));
+  });
+  state.score=score;
+  document.getElementById("score").textContent=score;
+  document.getElementById("btn-validate").disabled=true;
+  generatePDF();
+  showResults();
+}
+
+function showResults(){
+  const pct=Math.round(state.score/QCM_N*100);
+  document.getElementById("screen-result").style.display="block";
+  document.getElementById("score-value").textContent=state.score+"/"+QCM_N;
+  const sl=document.getElementById("score-label"); if(sl) sl.textContent = OPEN_N ? "questions à choix" : "questions";
+  const c=document.getElementById("score-circle"),m=document.getElementById("result-message"),d=document.getElementById("result-detail");
+  const suffix = OPEN_N ? " Vos "+OPEN_N+" question"+(OPEN_N>1?"s":"")+" ouverte"+(OPEN_N>1?"s ne sont":" n'est")+" pas notée"+(OPEN_N>1?"s":"")+" : confrontez votre rédaction à la réponse attendue, affichée sous chacune." : "";
+  c.className="score-circle";
+  if(PASS){
+    const ok = pct>=PASS;
+    c.classList.add(ok?(pct>=90?"excellent":"good"):(pct>=50?"average":"poor"));
+    m.textContent = ok ? "Objectif atteint" : "Objectif non atteint";
+    d.textContent = (ok?"Vous êtes au-dessus du seuil de "+PASS+" %.":"Vous êtes en dessous du seuil de "+PASS+" %.")+suffix;
+    const b=document.getElementById("pass-banner");
+    b.className="pass-banner "+(ok?"ok":"ko");
+    b.innerHTML = ok
+      ? `<b>Réussite — ${pct} % de bonnes réponses</b>${PASS_OK||"Vous avez atteint le seuil de "+PASS+" %. Les acquis de la journée sont consolidés : vous pouvez aborder la suite du parcours."}`
+      : `<b>Seuil non atteint — ${pct} % de bonnes réponses</b>${PASS_KO||"Le seuil de réussite est fixé à "+PASS+" %. Reprenez les fiches mémo et les séquences des thèmes en rouge, puis <strong>refaites ce QCM afin de vous entraîner</strong> : c'est en le repassant que les automatismes s'installent."}`;
+    b.style.display="block";
+  }
+  else if(pct>=90){c.classList.add("excellent");m.textContent="Évaluation validée — Excellent !";d.textContent="Vous maîtrisez l'ensemble des notions du module."+suffix;}
+  else if(pct>=70){c.classList.add("good");m.textContent="Évaluation validée";d.textContent="Bon niveau global. Le détail commenté de vos réponses figure ci-dessus."+suffix;}
+  else if(pct>=50){c.classList.add("average");m.textContent="Presque — à consolider";d.textContent="Acquis partiels. Le détail commenté de chaque réponse figure ci-dessus."+suffix;}
+  else{c.classList.add("poor");m.textContent="À retravailler";d.textContent="Le détail commenté reprend la bonne réponse et l'explication de chaque question."+suffix;}
+
+  if(HAS_THEMES){
+    const st=themeStats(); let html="";
+    THEME_ORDER.forEach(t=>{
+      const s=st[t]; if(!s||s.total===0) return;
+      const full=(s.ok===s.total);
+      const color=full?"var(--ok)":(s.ok===0?"var(--ko)":"var(--amber)");
+      html+=`<div class="recap-row"><span class="dot" style="background:${color}"></span><span class="lab">${t} · ${THEME_INFO[t].label}</span><span class="sc">${s.ok} / ${s.total}</span></div>`;
+    });
+    document.getElementById("recap-list").innerHTML=html;
+  }
+  const np=document.getElementById("note-pdf");
+  if(state.pdfGenerated){np.textContent="✓ Votre attestation PDF a été générée et téléchargée pour cette session. Vous pouvez refaire l'évaluation, mais aucun nouveau PDF ne sera généré.";np.style.display="block";}
+  document.getElementById("screen-result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function restartQuiz(){
+  state.answers={};state.validated=false;state.score=0;state.dateQuiz=new Date();
+  const d=state.dateQuiz.toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"});
+  document.getElementById("date-quiz").textContent=d;document.getElementById("date-quiz-2").textContent=d;
+  document.getElementById("score").textContent="—";
+  const bv=document.getElementById("btn-validate");
+  if(state.pdfGenerated) bv.textContent="Valider l'évaluation";
+  document.getElementById("note-pdf").style.display="none";
+  const pb=document.getElementById("pass-banner"); if(pb) pb.style.display="none";
+  document.getElementById("screen-result").style.display="none";
+  render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ───────── PDF (attestation) ───────── */
+function generatePDF(){
+  if(state.pdfGenerated)return;
+  if(!window.jspdf||!window.jspdf.jsPDF){return;}
+  const { jsPDF }=window.jspdf;
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const pageW=doc.internal.pageSize.getWidth(), pageH=doc.internal.pageSize.getHeight();
+  const margin=18; let y=0;
+  const NAVY=[22,36,59],BLUE=[31,78,121],OKC=[47,122,79],KOC=[178,59,59],AMB=[181,133,42];
+  const footer=()=>{const tp=doc.internal.getNumberOfPages();for(let i=1;i<=tp;i++){doc.setPage(i);doc.setFont("helvetica","italic");doc.setFontSize(8);doc.setTextColor(150,150,150);doc.text(`Page ${i} / ${tp}  —  ${PDF.footer}`,pageW/2,pageH-8,{align:"center"});}};
+  const ensure=(h)=>{if(y+h>pageH-18){doc.addPage();y=margin;}};
+
+  doc.setFillColor(...NAVY);doc.rect(0,0,pageW,38,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(9);
+  doc.text(PDF.header,margin,13);
+  doc.setFontSize(15);doc.text(PDF.att_title,margin,24);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);
+  doc.text(PDF.att_sub,margin,32);
+  y=50;
+
+  doc.setFillColor(239,234,223);doc.rect(margin,y,pageW-2*margin,26,"F");
+  doc.setTextColor(...BLUE);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Stagiaire",margin+4,y+7);
+  doc.setFont("helvetica","normal");doc.setTextColor(40,40,40);doc.setFontSize(12);doc.text(`${state.prenom} ${state.nom}`,margin+4,y+15);
+  doc.setFontSize(9);doc.setTextColor(100,100,100);
+  const dS=state.dateQuiz.toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"});
+  const tS=state.dateQuiz.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  doc.text(`Évaluation réalisée le ${dS} à ${tS}`,margin+4,y+22);
+  y+=36;
+
+  const pct=Math.round(state.score/QCM_N*100);
+  let col=KOC,lab="À retravailler";
+  if(PASS){ const ok=pct>=PASS; col=ok?OKC:AMB; lab=ok?"Réussite":"Seuil non atteint"; }
+  else if(pct>=90){col=OKC;lab="Excellent";}else if(pct>=70){col=BLUE;lab="Validé";}else if(pct>=50){col=AMB;lab="À consolider";}
+  doc.setFillColor(...col);doc.rect(margin,y,pageW-2*margin,28,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(22);doc.text(`${state.score} / ${QCM_N}`,margin+6,y+13);
+  doc.setFontSize(11);doc.text(`(${pct}%)  —  questions à choix`,margin+6,y+22);
+  doc.setFontSize(13);doc.text(lab,pageW-margin-6,y+17,{align:"right"});
+  y+=34;
+
+  if(PASS){
+    const ok=pct>=PASS;
+    const msg = ok ? `Seuil de reussite : ${PASS} %. Objectif atteint.`
+                   : `Seuil de reussite : ${PASS} %. Objectif non atteint : refaites ce QCM afin de vous entrainer.`;
+    doc.setFont("helvetica","italic");doc.setFontSize(9);doc.setTextColor(...(ok?OKC:AMB));
+    doc.text(msg,margin,y+2); y+=8;
+  }
+  if(OPEN_N){
+    doc.setFont("helvetica","italic");doc.setFontSize(8.5);doc.setTextColor(120,120,120);
+    doc.text(`${OPEN_N} question(s) ouverte(s) : non notees automatiquement — voir la section dediee en fin de document.`,margin,y+2);
+    y+=8;
+  }
+  y+=2;
+
+  if(HAS_THEMES){
+    const st=themeStats();
+    doc.setFillColor(...NAVY);doc.rect(margin,y,pageW-2*margin,9,"F");
+    doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Bilan par thème",margin+4,y+6.2);y+=12;
+    THEME_ORDER.forEach(t=>{
+      const s=st[t]; if(!s||s.total===0) return;
+      const full=(s.ok===s.total); const cc=full?OKC:(s.ok===0?KOC:AMB);
+      ensure(7);
+      doc.setFillColor(...cc);doc.circle(margin+3,y-0.5,1.4,"F");
+      doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(55,55,55);
+      doc.text(`${t} · ${THEME_INFO[t].label}`,margin+8,y);
+      doc.setFont("helvetica","bold");doc.text(`${s.ok} / ${s.total}`,margin+92,y);
+      y+=6.5;
+    });
+    y+=4;
+  }
+
+  doc.setFillColor(...NAVY);doc.rect(margin,y,pageW-2*margin,9,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Détail des réponses",margin+4,y+6.2);
+  doc.setFontSize(9);doc.text(`${QCM_N} question${QCM_N>1?"s":""} à choix`,pageW-margin-4,y+6.2,{align:"right"});y+=12;
+
+  QUESTIONS.forEach((c,i)=>{
+    if(IS_OPEN(c)) return;
+    const ans=state.answers[i], ok=isCorrect(c,ans);
+    const head=(c.th?`[${c.th}] `:"")+c.ask;
+    const qLines=doc.splitTextToSize(`${i+1}. ${head}`,pageW-2*margin-16);
+    const yLines=doc.splitTextToSize(`Votre réponse : ${answerLabel(c,ans)}`,pageW-2*margin-10);
+    const gLines=doc.splitTextToSize(`${c.multi?"Bonnes réponses":"Bonne réponse"} : ${correctLabel(c)}`,pageW-2*margin-10);
+    const eLines=doc.splitTextToSize(c.expl+(c.ref?"  ("+c.ref+")":""),pageW-2*margin-10);
+    const h=6+qLines.length*4+4+yLines.length*4+gLines.length*4+4+eLines.length*4+6;
+    ensure(h);
+    doc.setFillColor(ok?OKC[0]:KOC[0],ok?OKC[1]:KOC[1],ok?OKC[2]:KOC[2]);doc.rect(margin,y,2,h-3,"F");
+    doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(ok?OKC[0]:KOC[0],ok?OKC[1]:KOC[1],ok?OKC[2]:KOC[2]);doc.text(ok?"[OK]":"[X]",margin+5,y+5);
+    doc.setTextColor(55,55,55);doc.text(qLines,margin+16,y+5);
+    let yy=y+5+qLines.length*4+2;
+    doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(100,100,100);doc.text(yLines,margin+5,yy);yy+=yLines.length*4;
+    doc.setTextColor(40,100,60);doc.text(gLines,margin+5,yy);yy+=gLines.length*4+1;
+    doc.setFont("helvetica","italic");doc.setFontSize(8.5);doc.setTextColor(90,90,90);doc.text(eLines,margin+5,yy);
+    y+=h;
+  });
+
+  if(OPEN_N){
+    ensure(20);
+    doc.setFillColor(...NAVY);doc.rect(margin,y,pageW-2*margin,9,"F");
+    doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Questions ouvertes — votre rédaction et la réponse attendue",margin+4,y+6.2);
+    doc.setFontSize(9);doc.text(`${OPEN_N} question${OPEN_N>1?"s":""}`,pageW-margin-4,y+6.2,{align:"right"});y+=12;
+    doc.setFont("helvetica","italic");doc.setFontSize(8.5);doc.setTextColor(120,120,120);
+    const iL=doc.splitTextToSize("Ces questions ne sont pas notees automatiquement : aucune correction de texte libre ne serait fiable. Confrontez votre redaction a la reponse attendue, et sollicitez votre referent pedagogique en cas de doute.",pageW-2*margin);
+    doc.text(iL,margin,y); y+=iL.length*4+4;
+
+    let n=0;
+    QUESTIONS.forEach((c,i)=>{
+      if(!IS_OPEN(c)) return; n++;
+      const mine=(state.answers[i]||"— non renseignée —");
+      const qLines=doc.splitTextToSize(`${n}. ${(c.th?`[${c.th}] `:"")+c.ask}`,pageW-2*margin-10);
+      const aLines=doc.splitTextToSize(mine,pageW-2*margin-14);
+      const mLines=doc.splitTextToSize(c.model,pageW-2*margin-14);
+      const pLines=(c.points||[]).map(x=>doc.splitTextToSize("- "+x,pageW-2*margin-16)).flat();
+      const h=6+qLines.length*4+6+aLines.length*4+6+mLines.length*4+pLines.length*4+(c.ref?5:0)+8;
+      ensure(Math.min(h,pageH-2*margin));
+      doc.setFillColor(...BLUE);doc.rect(margin,y,2,Math.min(h-3,pageH-y-20),"F");
+      doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(55,55,55);
+      doc.text(qLines,margin+6,y+5); let yy=y+5+qLines.length*4+3;
+      doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(100,100,100);doc.text("Votre reponse :",margin+6,yy);yy+=4;
+      doc.setFont("helvetica","normal");doc.setTextColor(60,60,60);
+      aLines.forEach(l=>{ensure(5);doc.text(l,margin+10,yy);yy+=4;});
+      yy+=3;
+      doc.setFont("helvetica","bold");doc.setTextColor(40,100,60);ensure(5);doc.text("Reponse attendue :",margin+6,yy);yy+=4;
+      doc.setFont("helvetica","normal");doc.setTextColor(60,80,65);
+      mLines.forEach(l=>{ensure(5);doc.text(l,margin+10,yy);yy+=4;});
+      pLines.forEach(l=>{ensure(5);doc.text(l,margin+12,yy);yy+=4;});
+      if(c.ref){doc.setFont("helvetica","italic");doc.setTextColor(150,120,80);ensure(5);doc.text(c.ref,margin+10,yy+1);yy+=5;}
+      y=yy+6;
+    });
+  }
+
+  footer();
+  const safe=(s)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]/g,"_");
+  const df=state.dateQuiz.toISOString().slice(0,10);
+  doc.save(`${PDF.fname}_${safe(state.nom)}_${safe(state.prenom)}_${df}.pdf`);
+
+  state.pdfGenerated=true;
+}
+</script>
+</body>
+</html>
